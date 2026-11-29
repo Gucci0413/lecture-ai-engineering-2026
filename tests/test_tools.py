@@ -40,6 +40,26 @@ def test_lecture_summary():
 
 
 def test_make_quiz_selects_a_term_from_the_requested_lecture(monkeypatch):
+    expected_terms = [
+        term for term in tools.load_glossary() if term["lecture"] == 3
+    ]
+
+    def choose_first(terms):
+        assert terms == expected_terms
+        return terms[0]
+
+    monkeypatch.setattr(tools.random, "choice", choose_first)
+
+    result = json.loads(tools.make_quiz(3))
+
+    assert result == {
+        "question": f"{expected_terms[0]['term']}の意味は？",
+        "answer": expected_terms[0]["definition"],
+    }
+
+
+def test_make_quiz_reports_when_lecture_has_no_terms():
+    assert "第99回" in tools.make_quiz(99)
     monkeypatch.setattr(tools.random, "choice", lambda terms: terms[0])
 
     quiz = json.loads(tools.make_quiz(1))
